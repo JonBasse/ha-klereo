@@ -1,4 +1,4 @@
-# CLAUDE.md — ha-klereo
+# AGENTS.md — ha-klereo
 
 Home Assistant custom integration for the [Klereo Connect](https://connect.klereo.fr) pool
 management system. Cloud-polling, no local API. Ported from MrWaloo's
