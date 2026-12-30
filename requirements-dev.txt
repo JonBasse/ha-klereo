@@ -1,2 +1,5 @@
 ruff==0.17.8
 pytest-homeassistant-custom-component==0.13.375
+# Transitive: the harness's HA pins this in its `bluetooth` manifest, pip does not. 10.0 broke
+# every test. Move it only with the line above (see renovate.json).
+habluetooth==7.1.2
