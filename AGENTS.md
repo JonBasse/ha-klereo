@@ -201,7 +201,7 @@ Cross-repo rules are canonical in fizbot — **edit them there, not here**:
   the head, waits for green **on that head**, merges, then confirms by reachability. A hand-rolled
   merge call loses the `block_on_outdated_branch` race and is refused by the
   auto-mode classifier as a merge without review (measured 2026-09-13 on prism/prism-infra#851).
-  Canonical rule in fizbot `CLAUDE.md` § *Landing a PR* (edit there, not here).
+  Canonical rule in fizbot `AGENTS.md` § *Landing a PR* (edit there, not here).
 - **Plan/spec lifecycle** — delete `docs/superpowers/{plans,specs}` in the merging PR; git history is
   the archive. Same file, § *Plan/spec lifecycle*.
 - **Commits** — `git add <paths>` naming every path, then `git commit`. Never `git add .`, never
