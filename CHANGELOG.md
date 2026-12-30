@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **The heating thermostat no longer triggers deprecation warnings on Home Assistant 2026.12** ([#230](https://forgejo.dragonlance.xyz/JonBasse/ha-klereo/issues/230), GitHub #65). It now provides the `native_*` temperature members that Home Assistant requires from 2027.11, and keeps the old ones so that older releases work as before.
+
 ## [1.21.0] — 2026-11-02
 
 ### Added

@@ -90,6 +90,10 @@ class KlereoClimate(KlereoEntity, ClimateEntity):
     """The KlereoTherm heat pump as a thermostat."""
 
     _attr_name = "Heating"
+    # HA 2026.12 reads the `native_*` names and warns on the old ones, gone in 2027.11.
+    # Older releases, down to the `hacs.json` floor, read only the old ones: both are
+    # served, and HA 2026.12 stays silent when the native name is present (#230, GH #65).
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 0.5
 
@@ -177,7 +181,7 @@ class KlereoClimate(KlereoEntity, ClimateEntity):
         return mode
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the water temperature Klereo regulates on.
 
         `EauCapteur` names that probe (#107) — a pool can carry two probes reading °C, and
@@ -198,13 +202,17 @@ class KlereoClimate(KlereoEntity, ClimateEntity):
             return None
         return probe.filtered_value if probe.filtered_value is not None else probe.direct_value
 
+    current_temperature = native_current_temperature
+
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return `ConsigneEau`, unless it carries a sentinel."""
         value = self._settings().get(_SETPOINT)
         if value is None or value in PARAM_SENTINELS:
             return None
         return value
+
+    target_temperature = native_target_temperature
 
     @property
     def min_temp(self) -> float:

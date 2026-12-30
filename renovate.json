@@ -13,6 +13,13 @@
         "python"
       ],
       "enabled": false
+    },
+    {
+      "description": "`habluetooth` n'est pas une dépendance de ce dépôt : il est épinglé dans requirements-dev.txt à la version que le manifeste `bluetooth` du Home Assistant du banc exige, parce que `home-assistant-bluetooth` le réclame sans borne et que la 10.0 a retiré `recover_adapter`, que le banc remplace (#230). Il ne bouge qu'à la main, avec `pytest-homeassistant-custom-component`.",
+      "matchPackageNames": [
+        "habluetooth"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [

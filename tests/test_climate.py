@@ -15,6 +15,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
+from homeassistant.const import UnitOfTemperature
 
 from custom_components.klereo.api import (
     HEAT_MODE_AUTO,
@@ -362,3 +363,26 @@ class TestAvailability:
         entity = _build(coordinator)
         coordinator.last_update_success = False
         assert entity.available is False
+
+
+class TestNativeTemperatureMembers:
+    """HA 2026.12 reads the `native_*` names and warns on the old ones (#230, GH #65).
+
+    Older Home Assistant, down to the `hacs.json` floor, reads only the old names — so the
+    entity has to serve both, with the same values.
+    """
+
+    def test_unit_is_declared_under_both_names(self, coordinator):
+        entity = _build(coordinator)
+        assert entity._attr_native_temperature_unit == UnitOfTemperature.CELSIUS
+        assert entity._attr_temperature_unit == UnitOfTemperature.CELSIUS
+
+    def test_current_temperature_is_served_under_both_names(self, coordinator):
+        entity = _build(coordinator)
+        assert entity.native_current_temperature == 27.0
+        assert entity.current_temperature == 27.0
+
+    def test_target_temperature_is_served_under_both_names(self, coordinator):
+        entity = _build(coordinator, params={"ConsigneEau": 28.0})
+        assert entity.native_target_temperature == 28.0
+        assert entity.target_temperature == 28.0
