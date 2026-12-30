@@ -440,7 +440,7 @@ git clone https://github.com/JonBasse/ha-klereo.git
 cd ha-klereo
 python -m venv .venv
 source .venv/bin/activate
-pip install pytest pytest-asyncio pytest-homeassistant-custom-component ruff
+.venv/bin/pip install -r requirements-dev.txt
 ```
 
 ### Run tests
