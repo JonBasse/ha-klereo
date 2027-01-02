@@ -247,12 +247,33 @@ class TestTheFieldSaysWhatTheApiActuallyWants:
     """
 
     @staticmethod
+    def _resolve_refs(node, root):
+        """Expand hassfest `[%key:component::klereo::...%]` references inside `strings.json`.
+
+        Only used for `strings.json`; `translations/*.json` are read verbatim because
+        Home Assistant does not expand key references in custom integration translations.
+        """
+        prefix = "[%key:component::klereo::"
+        suffix = "%]"
+        if isinstance(node, dict):
+            return {k: TestTheFieldSaysWhatTheApiActuallyWants._resolve_refs(v, root) for k, v in node.items()}
+        if isinstance(node, str) and node.startswith(prefix) and node.endswith(suffix):
+            target = root
+            for part in node[len(prefix) : -len(suffix)].split("::"):
+                target = target[part]
+            return TestTheFieldSaysWhatTheApiActuallyWants._resolve_refs(target, root)
+        return node
+
+    @staticmethod
     def _strings(name):
         import json
         from pathlib import Path
 
         root = Path(__file__).resolve().parent.parent / "custom_components" / "klereo"
-        return json.loads((root / name).read_text(encoding="utf-8"))
+        data = json.loads((root / name).read_text(encoding="utf-8"))
+        if name == "strings.json":
+            return TestTheFieldSaysWhatTheApiActuallyWants._resolve_refs(data, data)
+        return data
 
     @pytest.mark.parametrize("name", ["strings.json", "translations/en.json"])
     @pytest.mark.parametrize("step", ["user", "reauth_confirm"])

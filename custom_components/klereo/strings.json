@@ -16,11 +16,11 @@
                 "title": "Re-authenticate Klereo",
                 "description": "Your Klereo credentials have expired. Please re-enter them.",
                 "data": {
-                    "username": "Klereo username",
-                    "password": "Password"
+                    "username": "[%key:component::klereo::config::step::user::data::username%]",
+                    "password": "[%key:component::klereo::config::step::user::data::password%]"
                 },
                 "data_description": {
-                    "username": "Your Klereo Connect **username** — not your e-mail address. The Klereo app accepts either at sign-in, but this API only matches the username, and an e-mail address authenticates successfully and then returns no pools at all."
+                    "username": "[%key:component::klereo::config::step::user::data_description::username%]"
                 }
             }
         },
