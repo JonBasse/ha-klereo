@@ -7,14 +7,20 @@ time. The comparison is on the full key paths, values ignored.
 import json
 from pathlib import Path
 
-TRANSLATIONS = Path(__file__).resolve().parent.parent / "custom_components/klereo/translations"
+KLEREO_DIR = Path(__file__).resolve().parent.parent / "custom_components/klereo"
+TRANSLATIONS = KLEREO_DIR / "translations"
+
+
+def _leaf_items(node, prefix=()):
+    """Every leaf of a translation file, as `(path, value)` pairs."""
+    if not isinstance(node, dict):
+        return [(prefix, node)]
+    return [item for key, value in node.items() for item in _leaf_items(value, (*prefix, key))]
 
 
 def _key_paths(node, prefix=()):
     """Every leaf of a translation file, as its full path of keys."""
-    if not isinstance(node, dict):
-        return {prefix}
-    return {path for key, value in node.items() for path in _key_paths(value, (*prefix, key))}
+    return {path for path, _ in _leaf_items(node, prefix)}
 
 
 def _keys(name):
@@ -26,6 +32,26 @@ def test_french_covers_exactly_the_english_keys():
 
     assert english - french == set(), "missing from fr.json"
     assert french - english == set(), "absent from en.json"
+
+
+def test_strings_covers_exactly_the_english_keys():
+    strings = _key_paths(json.loads((KLEREO_DIR / "strings.json").read_text(encoding="utf-8")))
+    english = _keys("en.json")
+
+    assert strings - english == set(), "missing from en.json"
+    assert english - strings == set(), "absent from strings.json"
+
+
+def test_runtime_translations_have_no_unexpanded_key_references():
+    """Custom integrations have no HA core build step that expands `[%key:...%]` at runtime."""
+    for name in ("en.json", "fr.json"):
+        data = json.loads((TRANSLATIONS / name).read_text(encoding="utf-8"))
+        unresolved = [
+            ".".join(path)
+            for path, value in _leaf_items(data)
+            if isinstance(value, str) and "[%key:" in value
+        ]
+        assert unresolved == [], f"unresolved [%key:...] references in translations/{name}: {unresolved}"
 
 
 def test_the_comparison_reads_nested_keys():

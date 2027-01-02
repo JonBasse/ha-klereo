@@ -1,6 +1,9 @@
 {
     "domain": "klereo",
     "name": "Klereo",
+    "categories": [
+        "water.pools_spas"
+    ],
     "codeowners": [
         "@JonBasse"
     ],
